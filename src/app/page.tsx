@@ -1,13 +1,15 @@
 import { ContactCTA } from "@/components/contact-cta";
-import { Hero } from "@/components/hero";
+import { Hero, ReadingModeProvider } from "@/components/hero";
 import { ServiceCatalog } from "@/components/service-catalog";
 import { TrustGuarantees } from "@/components/trust-guarantees";
 
 export default function HomePage() {
   return (
     <main>
-      <Hero />
-      <ServiceCatalog />
+      <ReadingModeProvider>
+        <Hero />
+        <ServiceCatalog />
+      </ReadingModeProvider>
       <TrustGuarantees />
       <ContactCTA />
       <footer className="site-footer">

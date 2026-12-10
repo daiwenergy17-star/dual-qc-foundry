@@ -1,11 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { LoadSpeedBadge } from "@/components/load-speed-badge";
 import { ReadingModeToggle } from "@/components/reading-mode-toggle";
 
+type ReadingMode = "summary" | "evidence";
+
+interface ReadingModeContextValue {
+  mode: ReadingMode;
+  setMode: (mode: ReadingMode) => void;
+}
+
+const ReadingModeContext = createContext<ReadingModeContextValue | null>(null);
+
+export function ReadingModeProvider({ children }: Readonly<{ children: ReactNode }>) {
+  const [mode, setMode] = useState<ReadingMode>("summary");
+
+  return (
+    <ReadingModeContext.Provider value={{ mode, setMode }}>
+      {children}
+    </ReadingModeContext.Provider>
+  );
+}
+
+export function useReadingMode(): ReadingModeContextValue {
+  const context = useContext(ReadingModeContext);
+  if (context === null) {
+    throw new Error("useReadingMode must be used within ReadingModeProvider.");
+  }
+  return context;
+}
+
 export function Hero() {
-  const [mode, setMode] = useState<"summary" | "evidence">("summary");
+  const { mode, setMode } = useReadingMode();
 
   return (
     <section className="hero">

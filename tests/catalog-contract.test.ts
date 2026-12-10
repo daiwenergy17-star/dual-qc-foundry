@@ -11,6 +11,29 @@ describe("service catalog contract", () => {
     ]);
   });
 
+  it("provides both reading modes for every service", () => {
+    for (const service of services) {
+      expect(service.summaryCopy.trim().length, `${service.id} summaryCopy`).toBeGreaterThan(0);
+      expect(service.engineeringProof.trim().length, `${service.id} engineeringProof`).toBeGreaterThan(0);
+    }
+  });
+
+  it("includes the approved repo rescue and workflow handover scope", () => {
+    const packages = services.flatMap((service) => service.packages);
+    const repoRescue = packages.find((item) => item.id === "repo-rescue");
+    const singleWorkflow = packages.find((item) => item.id === "single-workflow");
+
+    expect(repoRescue?.priceFrom).toBe(22900);
+    expect(repoRescue?.note).toContain("Automated Tests");
+    expect(repoRescue?.note).toContain("หลายชั้น");
+
+    expect(singleWorkflow?.priceFrom).toBe(24900);
+    expect(singleWorkflow?.note).toContain("Error Capture");
+    expect(singleWorkflow?.note).toContain("bot-loop protection");
+    expect(singleWorkflow?.note).toContain("Zero-Credential Handover");
+    expect(singleWorkflow?.note).toContain("คู่มือปรับแต่งเอง");
+  });
+
   it("grants the full diagnostic audit credit structurally", () => {
     const audit = services.flatMap((service) => service.packages).find((item) => item.id === "diagnostic-audit");
     expect(audit?.auditCreditPercent).toBe(100);

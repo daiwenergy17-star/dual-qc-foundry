@@ -1,8 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { getPublicEnv } from "@/config/public-env";
 import "./globals.css";
 
+const env = getPublicEnv();
+
 export const metadata: Metadata = {
+  metadataBase: new URL(env.siteUrl ?? "https://tanapol-foundry.vercel.app"),
   title: "Tanapol Foundry | Engineering, Automation & AI Systems",
   description:
     "Human-led engineering with a Dual-AI quality process for software rescue, automation, high-speed web, and custom AI systems.",

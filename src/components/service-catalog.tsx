@@ -1,7 +1,12 @@
+"use client";
+
+import { useReadingMode } from "@/components/hero";
 import { services, scopePolicy } from "@/data/services";
 import { formatThb } from "@/lib/format-thb";
 
 export function ServiceCatalog() {
+  const { mode } = useReadingMode();
+
   return (
     <section className="section" id="services">
       <div className="shell">
@@ -15,6 +20,9 @@ export function ServiceCatalog() {
               <span className="service-number">0{index + 1}</span>
               <h3>{service.title}</h3>
               <p className="service-description">{service.description}</p>
+              <p className="service-mode-copy" key={mode} aria-live="polite">
+                {mode === "summary" ? service.summaryCopy : service.engineeringProof}
+              </p>
               <div className="package-list">
                 {service.packages.map((item) => (
                   <div className="package" key={item.id}>

@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [feat/batch-1-foundation-showcase]
+    branches: [main, feat/batch-1-foundation-showcase]
 
 permissions:
   contents: read

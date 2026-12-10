@@ -93,6 +93,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-
 .service-number { color: var(--gold-muted); font-family: var(--font-display); font-size: 1rem; }
 .service-card h3 { margin: 14px 0 10px; font-family: var(--font-display); font-size: 1.7rem; font-weight: 400; }
 .service-description { min-height: 52px; color: var(--muted); font-size: 0.85rem; line-height: 1.75; }
+.service-mode-copy { min-height: 4.8em; margin: 12px 0 0; color: var(--gold-muted); font-size: 0.82rem; line-height: 1.75; animation: service-mode-enter 180ms ease both; }
+@keyframes service-mode-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .package-list { display: grid; gap: 0; margin-top: 22px; border-top: 1px solid var(--line); }
 .package { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 17px 0; border-bottom: 1px solid var(--line); }
 .package h4 { margin: 0 0 6px; color: var(--ivory); font-size: 0.88rem; font-weight: 600; line-height: 1.5; }
@@ -135,5 +140,5 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { transition-duration: 0.01ms !important; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
