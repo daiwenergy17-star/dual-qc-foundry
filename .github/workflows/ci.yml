@@ -45,5 +45,11 @@ jobs:
           @types/react 19.3.3
           @types/react-dom 19.3.0
           PACKAGES
+      - name: Inspect ESLint compatibility range
+        run: |
+          npm view eslint@9 version --json
+          npm view eslint-config-next@16.5.1 dependencies --json
       - name: Install with strict peer resolution
-        run: npm install --no-audit --no-fund
+        run: npm install --no-audit --no-fund --loglevel verbose
+      - name: Validate resolved dependency tree
+        run: npm ls --all
