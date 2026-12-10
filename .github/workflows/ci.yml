@@ -1,4 +1,4 @@
-name: Batch 1 Runner Probe
+name: Dual QC Batch 1 CI
 
 on:
   pull_request:
@@ -9,11 +9,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: batch-1-ci-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  registry-install-probe:
-    name: Registry metadata and install probe
+  verify:
+    name: typecheck / lint / test:ci / build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -21,35 +25,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Verify exact package metadata
-        shell: bash
-        run: |
-          set -euo pipefail
-          while read -r package version; do
-            [ -n "$package" ] || continue
-            echo "::group::npm metadata: $package@$version"
-            npm view "$package@$version" version engines peerDependencies --json
-            echo "::endgroup::"
-          done <<'PACKAGES'
-          next 16.5.1
-          react 19.3.1
-          react-dom 19.3.1
-          typescript 6.0.3
-          tailwindcss 4.3.5
-          @tailwindcss/postcss 4.3.5
-          zod 4.6.7
-          vitest 5.1.2
-          eslint 9.39.5
-          eslint-config-next 16.5.1
-          @types/node 24.19.4
-          @types/react 19.3.3
-          @types/react-dom 19.3.0
-          PACKAGES
-      - name: Inspect ESLint compatibility range
-        run: |
-          npm view eslint@9.39.5 version engines peerDependencies --json
-          npm view eslint-config-next@16.5.1 dependencies --json
-      - name: Install with strict peer resolution
-        run: npm install --no-audit --no-fund --loglevel verbose
-      - name: Validate resolved dependency tree
-        run: npm ls --all
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: TypeScript typecheck
+        run: npm run typecheck
+      - name: ESLint
+        run: npm run lint
+      - name: Vitest contract suite
+        run: npm run test:ci
+      - name: Next.js production build
+        run: npm run build
