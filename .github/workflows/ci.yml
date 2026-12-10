@@ -21,30 +21,29 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
       - name: Verify exact package metadata
         shell: bash
         run: |
           set -euo pipefail
-          while IFS='@' read -r package version; do
+          while read -r package version; do
             [ -n "$package" ] || continue
             echo "::group::npm metadata: $package@$version"
             npm view "$package@$version" version engines peerDependencies --json
             echo "::endgroup::"
           done <<'PACKAGES'
-          next@16.5.1
-          react@19.3.1
-          react-dom@19.3.1
-          typescript@6.0.3
-          tailwindcss@4.3.5
-          @tailwindcss/postcss@4.3.5
-          zod@4.6.7
-          vitest@5.1.2
-          eslint@10.16.0
-          eslint-config-next@16.5.1
-          @types/node@24.19.4
-          @types/react@19.3.3
-          @types/react-dom@19.3.0
+          next 16.5.1
+          react 19.3.1
+          react-dom 19.3.1
+          typescript 6.0.3
+          tailwindcss 4.3.5
+          @tailwindcss/postcss 4.3.5
+          zod 4.6.7
+          vitest 5.1.2
+          eslint 10.16.0
+          eslint-config-next 16.5.1
+          @types/node 24.19.4
+          @types/react 19.3.3
+          @types/react-dom 19.3.0
           PACKAGES
       - name: Install with strict peer resolution
         run: npm install --no-audit --no-fund
