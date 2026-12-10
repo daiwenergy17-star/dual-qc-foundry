@@ -39,7 +39,7 @@ jobs:
           @tailwindcss/postcss 4.3.5
           zod 4.6.7
           vitest 5.1.2
-          eslint 10.16.0
+          eslint 9.39.5
           eslint-config-next 16.5.1
           @types/node 24.19.4
           @types/react 19.3.3
@@ -47,7 +47,7 @@ jobs:
           PACKAGES
       - name: Inspect ESLint compatibility range
         run: |
-          npm view eslint@9 version --json
+          npm view eslint@9.39.5 version engines peerDependencies --json
           npm view eslint-config-next@16.5.1 dependencies --json
       - name: Install with strict peer resolution
         run: npm install --no-audit --no-fund --loglevel verbose
