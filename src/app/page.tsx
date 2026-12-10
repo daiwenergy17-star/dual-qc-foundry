@@ -1,7 +1,10 @@
 import { ContactCTA } from "@/components/contact-cta";
 import { Hero, ReadingModeProvider } from "@/components/hero";
+import { ProofLab } from "@/components/proof-lab";
 import { ServiceCatalog } from "@/components/service-catalog";
 import { TrustGuarantees } from "@/components/trust-guarantees";
+import { VerifiedCaseHub } from "@/components/verified-case-hub";
+import { WorkQueueBoard } from "@/components/work-queue-board";
 
 export default function HomePage() {
   return (
@@ -9,6 +12,9 @@ export default function HomePage() {
       <ReadingModeProvider>
         <Hero />
         <ServiceCatalog />
+        <WorkQueueBoard />
+        <VerifiedCaseHub />
+        <ProofLab />
       </ReadingModeProvider>
       <TrustGuarantees />
       <ContactCTA />
