@@ -19,7 +19,7 @@ export default function OpenGraphImage() {
           <div style={{ display: "flex", flex: 1, padding: "18px 16px", border: "1px solid #D8B992" }}>High-Speed Web</div>
           <div style={{ display: "flex", flex: 1, padding: "18px 16px", border: "1px solid #D8B992" }}>Mobile & AI</div>
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "end" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ display: "flex", color: "#E6C687", fontSize: 29 }}>5,900 - 119,000 THB</div>
             <div style={{ display: "flex", color: "#D8B992", fontSize: 15, letterSpacing: 1 }}>LIVE QUEUE STATUS | FREE 30S SCOPE CHECK</div>
