@@ -1,4 +1,4 @@
-import { scanCode, type ScanResult } from "@/lib/code-scanner";
+import { scanCode, type ScanResult } from "../lib/code-scanner";
 
 interface ScanRequest {
   requestId: number;
@@ -10,10 +10,15 @@ interface ScanResponse {
   result: ScanResult;
 }
 
-globalThis.addEventListener("message", (event: MessageEvent<ScanRequest>) => {
+const workerScope = globalThis as unknown as {
+  addEventListener: typeof globalThis.addEventListener;
+  postMessage: (message: unknown) => void;
+};
+
+workerScope.addEventListener("message", (event: MessageEvent<ScanRequest>) => {
   const response: ScanResponse = {
     requestId: event.data.requestId,
     result: scanCode(event.data.source)
   };
-  globalThis.postMessage(response, "*");
+  workerScope.postMessage(response);
 });

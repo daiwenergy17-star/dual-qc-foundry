@@ -17,12 +17,17 @@ const filters: readonly { id: CaseFilter; label: string }[] = [
 export function VerifiedCaseHub() {
   const { mode } = useReadingMode();
   const [filter, setFilter] = useState<CaseFilter>("all");
-  const [selectedId, setSelectedId] = useState(caseFiles[0].id);
+  const [selectedId, setSelectedId] = useState(caseFiles[0]?.id ?? "case-01");
   const visibleCases = useMemo(
     () => caseFiles.filter((item) => filter === "all" || item.category === filter),
     [filter]
   );
-  const selectedCase = visibleCases.find((item) => item.id === selectedId) ?? visibleCases[0];
+  const selectedCase =
+    visibleCases.find((item) => item.id === selectedId) ?? visibleCases[0] ?? caseFiles[0];
+
+  if (!selectedCase) {
+    return null;
+  }
 
   return (
     <section className="section" id="verified-cases">

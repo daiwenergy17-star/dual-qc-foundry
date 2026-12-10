@@ -7,12 +7,14 @@ import { scanCode, scannerPresets, type ScanResult } from "@/lib/code-scanner";
 type LabTab = "automation" | "scanner";
 
 export function ProofLab() {
+  const defaultSource = scannerPresets[0]?.source ?? "";
   const [tab, setTab] = useState<LabTab>("automation");
   const [scenario, setScenario] = useState<AutomationScenario>("normal");
-  const [source, setSource] = useState(scannerPresets[0].source);
-  const [scan, setScan] = useState<ScanResult>(() => scanCode(scannerPresets[0].source));
+  const [source, setSource] = useState(defaultSource);
+  const [scan, setScan] = useState<ScanResult>(() => scanCode(defaultSource));
   const [workerReady, setWorkerReady] = useState(false);
   const workerRef = useRef<Worker | null>(null);
+  const sourceRef = useRef(defaultSource);
   const requestIdRef = useRef(0);
   const latestRequestRef = useRef(0);
 
@@ -23,7 +25,10 @@ export function ProofLab() {
       if (typeof Worker !== "undefined") {
         worker = new Worker(new URL("./code-scanner.worker.ts", import.meta.url), { type: "module" });
         worker.onmessage = (event: MessageEvent<{ requestId: number; result: ScanResult }>) => {
-          if (active && event.data.requestId === latestRequestRef.current) setScan(event.data.result);
+          if (active && event.data.requestId === latestRequestRef.current) {
+            setScan(event.data.result);
+            setWorkerReady(true);
+          }
         };
         worker.onerror = () => {
           if (!active) return;
@@ -31,16 +36,14 @@ export function ProofLab() {
           worker = null;
           workerRef.current = null;
           setWorkerReady(false);
-          setScan(scanCode(source));
+          setScan(scanCode(sourceRef.current));
         };
         workerRef.current = worker;
-        setWorkerReady(true);
       }
     } catch {
       worker?.terminate();
       worker = null;
       workerRef.current = null;
-      setWorkerReady(false);
     }
     return () => {
       active = false;
@@ -49,7 +52,8 @@ export function ProofLab() {
     };
   }, []);
 
-  const submitScan = (nextSource: string) => {
+  const requestScan = (nextSource: string) => {
+    sourceRef.current = nextSource;
     setSource(nextSource);
     const requestId = requestIdRef.current + 1;
     requestIdRef.current = requestId;
@@ -57,6 +61,7 @@ export function ProofLab() {
     const worker = workerRef.current;
     if (worker) {
       try {
+        setWorkerReady(true);
         worker.postMessage({ requestId, source: nextSource });
         return;
       } catch {
@@ -64,6 +69,8 @@ export function ProofLab() {
         workerRef.current = null;
         setWorkerReady(false);
       }
+    } else {
+      setWorkerReady(false);
     }
     setScan(scanCode(nextSource));
   };
@@ -93,9 +100,9 @@ export function ProofLab() {
           </div>
         ) : (
           <div className="lab-panel" role="tabpanel">
-            <div className="preset-row">{scannerPresets.map((preset) => <button type="button" className="preset-button" key={preset.id} onClick={() => submitScan(preset.source)}>{preset.label}</button>)}</div>
+            <div className="preset-row">{scannerPresets.map((preset) => <button type="button" className="preset-button" key={preset.id} onClick={() => requestScan(preset.source)}>{preset.label}</button>)}</div>
             <label className="scanner-label" htmlFor="scanner-source">โค้ดตัวอย่างสำหรับสแกน</label>
-            <textarea id="scanner-source" className="scanner-input" value={source} onChange={(event) => submitScan(event.target.value)} spellCheck={false} />
+            <textarea id="scanner-source" className="scanner-input" value={source} onChange={(event) => requestScan(event.target.value)} spellCheck={false} />
             <div className="proof-result">
               <span className="eyebrow">{workerReady ? "Dedicated Worker" : "Local Fallback"} · {scan.scannedCharacters} characters</span>
               <h3>{scan.safe ? "ไม่พบ Critical Finding" : "พบรายการที่ต้องตรวจสอบ"}</h3>

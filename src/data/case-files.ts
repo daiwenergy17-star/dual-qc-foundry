@@ -17,7 +17,7 @@ export const caseFiles: readonly VerifiedCase[] = [
     category: "automation",
     summary: "คุณ B***: ปรับสคริปต์ Python Auto-Reply และ Media Workflow โดยเริ่มงาน 20:58 น. และส่งมอบพร้อมคู่มือ 21:21 น.",
     evidence: [
-      "Zero-Credential Handover: ไม่ขอถือครอง auth_token ของลูกค้า",
+      "Zero-Credential Handover: ไม่ขอถือครองข้อมูลยืนยันตัวตนของลูกค้า",
       "แยกจุดปรับ Rate-Limit Delay ด้วย time.sleep เพื่อให้เจ้าของระบบแก้ค่าได้เอง",
       "ติดตามการทดสอบต่อเนื่องจนผ่านในช่วงกลางคืน",
       "ไม่มีการเผยแพร่ลิงก์ไฟล์จริงของลูกค้า"
