@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const forbiddenTokenPattern = /\b(?:blue|cyan|sky|indigo|teal)\b|(?:text|bg|border|ring|from|to|via)-(?:blue|cyan|sky|indigo|teal)-\d{2,3}/i;
+const forbiddenTokenPattern = /\b(?:blue|cyan|sky|indigo|teal)\b|(?:text|bg|border|ring|from|to|via)-(?:blue|cyan|sky|indigo|teal)-\d{2,3}/gi;
 
 function hueFromHex(hex: string): number | undefined {
   const normalized = hex.replace("#", "");
