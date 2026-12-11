@@ -1,21 +1,21 @@
-name: Dual QC Batch 3 CI
+name: Dual QC Batch 4 Production CI
 
 on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feat/batch-3-estimator-conversion]
+    branches: [main, feat/batch-4-seo-security-e2e]
 
 permissions:
   contents: read
 
 concurrency:
-  group: batch-3-ci-${{ github.ref }}
+  group: batch-4-ci-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   verify:
-    name: typecheck / lint / test:ci / build
+    name: install / browser / typecheck / lint / test / build / e2e
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -27,6 +27,8 @@ jobs:
           node-version: 24
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
       - name: TypeScript typecheck
         run: npm run typecheck
       - name: ESLint
@@ -35,3 +37,5 @@ jobs:
         run: npm run test:ci
       - name: Next.js production build
         run: npm run build
+      - name: Playwright production E2E
+        run: npm run test:e2e

@@ -9,7 +9,7 @@ import { WorkQueueBoard } from "@/components/work-queue-board";
 
 export default function HomePage() {
   return (
-    <main>
+    <main id="main-content">
       <ReadingModeProvider>
         <Hero />
         <ServiceCatalog />
