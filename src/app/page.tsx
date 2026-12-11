@@ -1,6 +1,7 @@
 import { ContactCTA } from "@/components/contact-cta";
 import { Hero, ReadingModeProvider } from "@/components/hero";
 import { ProofLab } from "@/components/proof-lab";
+import { ScopeEstimator } from "@/components/scope-estimator";
 import { ServiceCatalog } from "@/components/service-catalog";
 import { TrustGuarantees } from "@/components/trust-guarantees";
 import { VerifiedCaseHub } from "@/components/verified-case-hub";
@@ -12,6 +13,7 @@ export default function HomePage() {
       <ReadingModeProvider>
         <Hero />
         <ServiceCatalog />
+        <ScopeEstimator />
         <WorkQueueBoard />
         <VerifiedCaseHub />
         <ProofLab />
