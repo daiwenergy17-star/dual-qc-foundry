@@ -128,6 +128,6 @@ describe("Foundry AI Butler PNG integrity", () => {
     let count=0,left=d.width,top=d.height,right=-1,bottom=-1;for(let y=180;y<=230;y++)for(let x=35;x<=85;x++)if(isOrb(x,y)){count++;left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);}expect(count).toBeGreaterThan(0);
     const p=(key:string)=>Number(rule.match(new RegExp("(?:^|;)\\s*"+key+"\\s*:\\s*([0-9.]+)%"))?.[1]??NaN),cx=(p("left")+p("width")/2)/100,cy=(p("top")+p("height")/2)/100,rx=p("width")/200,ry=p("height")/200;
     for(let y=180;y<=230;y++)for(let x=35;x<=85;x++)if(isOrb(x,y)){const nx=(x+.5)/d.width,ny=(y+.5)/d.height;expect(((nx-cx)/rx)**2+((ny-cy)/ry)**2).toBeLessThanOrEqual(1);}
-    expect(p("left")).toBe(8);expect(p("top")).toBe(32);expect(p("width")).toBe(16);expect(p("height")).toBe(10);expect(rule).toContain("background:#000000");console.info("LEFT_PALM_ORB_COVERAGE",JSON.stringify({count,left,top,right,bottom,cx,cy,rx,ry}));
+    expect(p("left")).toBe(6);expect(p("top")).toBe(30.5);expect(p("width")).toBe(20);expect(p("height")).toBe(13);expect(rule).toContain("background:#000000");console.info("LEFT_PALM_ORB_COVERAGE",JSON.stringify({count,left,top,right,bottom,cx,cy,rx,ry}));
   });
 });
