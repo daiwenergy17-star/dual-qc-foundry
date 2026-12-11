@@ -82,12 +82,13 @@ describe("intake API", () => {
     vi.stubEnv("META_PIXEL_ID", "SYNTHETIC_PIXEL_ID");
     vi.stubEnv("META_CAPI_ACCESS_TOKEN", "SYNTHETIC_CREDENTIAL_CANARY");
     await POST(request(validPayload));
-    const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
-    expect(String(url)).not.toContain("SYNTHETIC_CREDENTIAL_CANARY");
-    expect(String(url)).not.toContain("access_token=");
-    expect(String(init?.body)).toContain("SYNTHETIC_CREDENTIAL_CANARY");
-    expect(String(init?.body)).not.toContain(validPayload.contact);
-    expect(init?.signal).toBeDefined();
+    const call = vi.mocked(fetch).mock.calls[0];
+    expect(call?.[0]).toBeDefined();
+    expect(String(call?.[0])).not.toContain("SYNTHETIC_CREDENTIAL_CANARY");
+    expect(String(call?.[0])).not.toContain("access_token=");
+    expect(String(call?.[1]?.body)).toContain("SYNTHETIC_CREDENTIAL_CANARY");
+    expect(String(call?.[1]?.body)).not.toContain(validPayload.contact);
+    expect(call?.[1]?.signal).toBeDefined();
   });
 
   it("forwards intake to configured webhook and tolerates external failure without logging PII", async () => {
