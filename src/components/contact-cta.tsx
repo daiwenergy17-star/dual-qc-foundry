@@ -19,9 +19,10 @@ export function ContactCTA() {
             {env.siteUrl ? <div className="contact-fallback">Official site: {env.siteUrl}</div> : null}
           </div>
           <div className="button-row">
-            {contactLinks.length > 0 ? contactLinks.map((item) => (
-              <a className="button-primary" href={item.href} key={item.label} target="_blank" rel="noopener noreferrer">{item.label}</a>
-            )) : <a className="button-secondary" href="#services">REVIEW SERVICES</a>}
+            <a className="button-primary" href="#scope-estimator">BUILD MY SCOPE</a>
+            {contactLinks.map((item) => (
+              <a className="button-secondary" href={item.href} key={item.label} target="_blank" rel="noopener noreferrer">{item.label}</a>
+            ))}
           </div>
         </div>
       </div>

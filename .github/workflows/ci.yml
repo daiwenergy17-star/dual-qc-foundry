@@ -1,16 +1,16 @@
-name: Dual QC Batch 2 CI
+name: Dual QC Batch 3 CI
 
 on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feat/batch-2-queue-cases-prooflab]
+    branches: [main, feat/batch-3-estimator-conversion]
 
 permissions:
   contents: read
 
 concurrency:
-  group: batch-2-ci-${{ github.ref }}
+  group: batch-3-ci-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
