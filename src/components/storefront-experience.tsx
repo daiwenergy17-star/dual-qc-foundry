@@ -34,8 +34,8 @@ function StorefrontContent() {
   const estimate=(id:string)=>{const item=services.find((service)=>service.id===id);setServiceId(id);setPackageId(item?.packages[0]?.id ?? "");navigate("estimator");};
   const options=activeView==="home"?[]:getCategoryMenuOptions(activeView);
   return <>
-    {activeView==="home"?<main id="main-content"><Hero hasBooted={hasBooted} onNavigate={navigate}/><HomeCaseProofCarousel onNavigate={navigate}/></main>:
-    <main id="main-content" className="dedicated-view">
+    {activeView==="home"?<main className="home-content"><Hero hasBooted={hasBooted} onNavigate={navigate}/><HomeCaseProofCarousel onNavigate={navigate}/></main>:
+    <main className="dedicated-view">
       <div className="back-menu-wrap">
         <button type="button" className="back-button" aria-haspopup="menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen((value)=>!value)}>← กลับ / เปลี่ยนหมวด</button>
         {menuOpen?<div className="back-menu" role="menu" aria-label="เปลี่ยนหมวด">{options.map((option)=><button type="button" role="menuitem" key={option.id} onClick={()=>option.id==="home"?home():navigate(option.id)}>{option.label}</button>)}</div>:null}

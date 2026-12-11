@@ -2,7 +2,7 @@ import {expect,test} from "@playwright/test";
 test("mobile production storefront preserves metadata, headers and JSON-LD",async({page})=>{
  const errors:string[]=[];const policyErrors:string[]=[];
  page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error"&&m.text().includes("Content Security Policy"))policyErrors.push(m.text());});
- const response=await page.goto("/");expect(response?.status()).toBe(200);await expect(page.locator("#main-content")).toBeVisible();await expect(page.getByRole("heading",{name:/Build with certainty/})).toBeVisible();await expect(page.locator(".home-carousel-section")).toBeVisible();
+ const response=await page.goto("/");expect(response?.status()).toBe(200);await expect(page.locator("main").first()).toBeVisible();await expect(page.getByRole("heading",{name:/Build with certainty/})).toBeVisible();await expect(page.locator(".home-carousel-section")).toBeVisible();
  const size=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));expect(size.width).toBeLessThanOrEqual(size.viewport);
  const headers=response?.headers()??{};const csp=headers["content-security-policy"]??"";
  for(const rule of ["default-src 'self'","script-src 'self' 'unsafe-inline'","style-src 'self' 'unsafe-inline'","img-src 'self' data: blob: https:","font-src 'self' data:","connect-src 'self'","worker-src 'self' blob:","object-src 'none'","base-uri 'self'","form-action 'self'","frame-ancestors 'none'"])expect(csp).toContain(rule);
@@ -27,7 +27,7 @@ test("reading mode is limited to services and cases and shortcuts retain service
 });
 test("queue and both Proof Lab tabs preserve local-only business rules",async({page})=>{
  const external:string[]=[];page.on("request",r=>{if(!r.url().startsWith("http://127.0.0.1:3000"))external.push(r.url());});
- await page.goto("/");await page.getByRole("button",{name:"คิวงานสด"}).click();await expect(page.locator(".queue-row").first()).toContainText("[Q-104]");await expect(page.locator(".queue-row").first()).toContainText("คุณ B***");await expect(page.locator(".rush-notice")).toContainText("โควตาด่วนเต็มชั่วคราว");
+ await page.goto("/");await page.locator(".butler-action.action-queue").click();await expect(page.locator(".queue-row").first()).toContainText("[Q-104]");await expect(page.locator(".queue-row").first()).toContainText("คุณ B***");await expect(page.locator(".rush-notice")).toContainText("โควตาด่วนเต็มชั่วคราว");
  await page.locator(".back-button").click();await page.getByRole("menuitem",{name:"ทดลองระบบ"}).click();await expect(page.getByRole("tab",{name:"AI Automation Simulator"})).toBeVisible();await page.getByRole("button",{name:"API ไม่พร้อมใช้งาน"}).click();await expect(page.locator(".proof-result")).toContainText("retry-exhausted");
  await page.getByRole("tab",{name:"Zero-Upload Code Scanner"}).click();await page.getByRole("button",{name:"Android: blocking call"}).click();await expect(page.locator(".proof-result")).toContainText("พบ runBlocking ในโค้ดที่อาจทำให้เธรดค้าง");expect(external).toEqual([]);
 });
@@ -37,7 +37,7 @@ test("estimator preserves audit credit, Rush lock, copy and intake",async({page,
  const intake=page.waitForResponse(r=>r.url().endsWith("/api/intake")&&r.request().method()==="POST");await page.getByRole("button",{name:"ส่งคำขอประเมิน"}).click();expect((await intake).status()).toBe(200);await expect(page.getByRole("status").filter({hasText:"รับข้อมูลแล้ว"})).toBeVisible();
 });
 test("cold boot, responsive lobby, carousel and reduced motion",async({page})=>{
- await page.setViewportSize({width:1280,height:800});await page.goto("/");await expect(page.locator(".butler-stage")).toHaveClass(/is-dormant/);await expect(page.locator(".butler-action")).toHaveCount(5);await expect(page.locator(".butler-greeting")).toBeEmpty();await expect.poll(()=>page.locator(".butler-stage").getAttribute("class"),{timeout:5000}).toContain("is-awake");await expect(page.locator(".butler-greeting")).toContainText("สวัสดีครับ");
+ await page.setViewportSize({width:1280,height:800});await page.goto("/");await expect(page.locator(".butler-stage")).toHaveClass(/is-dormant/);await expect(page.locator(".butler-action")).toHaveCount(5);await expect(page.locator(".butler-greeting")).toHaveText("▍");await expect.poll(()=>page.locator(".butler-stage").getAttribute("class"),{timeout:5000}).toContain("is-awake");await expect(page.locator(".butler-greeting")).toContainText("สวัสดีครับ");
  const mascot=page.locator(".butler-mascot");await expect.poll(()=>mascot.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===380)).toBe(true);await expect(page.locator(".home-carousel-card")).toHaveCount(4);
  await page.setViewportSize({width:375,height:812});const dimensions=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:window.innerWidth}));expect(dimensions.width).toBeLessThanOrEqual(dimensions.viewport);
  await page.emulateMedia({reducedMotion:"reduce"});await page.reload();await expect(page.locator(".butler-action").first()).toBeVisible();await expect(page.locator(".butler-greeting")).toContainText("สวัสดีครับ");await expect.poll(()=>page.locator(".butler-mascot").evaluate((img:HTMLImageElement)=>getComputedStyle(img).animationName)).toBe("none");
