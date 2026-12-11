@@ -42,7 +42,7 @@ test("mobile production storefront, metadata, headers and JSON-LD are valid", as
   expect(headers["permissions-policy"]).toContain("camera=()");
   expect(headers["permissions-policy"]).toContain("microphone=()");
   expect(headers["permissions-policy"]).toContain("geolocation=()");
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https:\/\/tanapol-foundry\.vercel\.app\/?$/);
 
   const robots = await page.request.get("/robots.txt");
   expect(robots.status()).toBe(200);
@@ -94,7 +94,7 @@ test("queue, mobile presets and scanner stay local", async ({ page }) => {
 
   await page.getByRole("tab", { name: "Zero-Upload Code Scanner" }).click();
   await page.getByRole("button", { name: "Android: blocking call" }).click();
-  await expect(page.locator(".proof-result")).toContainText("BLOCKING_COROUTINE");
+  await expect(page.locator(".proof-result")).toContainText("พบ runBlocking ในโค้ดที่อาจทำให้เธรดค้าง");
   expect(externalRequests).toEqual([]);
 });
 
