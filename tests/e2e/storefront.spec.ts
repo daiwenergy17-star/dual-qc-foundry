@@ -42,3 +42,16 @@ test("cold boot, responsive lobby, carousel and reduced motion",async({page})=>{
  await page.setViewportSize({width:375,height:812});const dimensions=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:window.innerWidth}));expect(dimensions.width).toBeLessThanOrEqual(dimensions.viewport);
  await page.emulateMedia({reducedMotion:"reduce"});await page.reload();await expect(page.locator(".butler-action").first()).toBeVisible();await expect(page.locator(".butler-greeting")).toContainText("สวัสดีครับ");await expect.poll(()=>page.locator(".butler-mascot").evaluate((img:HTMLImageElement)=>getComputedStyle(img).animationName)).toBe("none");
 });
+test("375px mascot ratio and five category buttons stay within viewport",async({page})=>{
+ await page.setViewportSize({width:375,height:812});await page.goto("/");await expect(page.locator(".butler-stage")).toHaveClass(/is-awake/,{timeout:10000});
+ const g=await page.evaluate(()=>{const r=document.querySelector(".butler-image-wrap")?.getBoundingClientRect();const buttons=[...document.querySelectorAll<HTMLElement>(".butler-action")].map(el=>{const b=el.getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom};});return{ratio:r?Math.abs(r.height/r.width-559/380):Infinity,buttons,scrollWidth:document.documentElement.scrollWidth,innerWidth};});
+ expect(g.ratio).toBeLessThan(.003);expect(g.buttons).toHaveLength(5);for(const b of g.buttons){expect(b.left).toBeGreaterThanOrEqual(0);expect(b.right).toBeLessThanOrEqual(375);expect(b.top).toBeGreaterThanOrEqual(0);expect(b.bottom).toBeLessThanOrEqual(812);}expect(g.scrollWidth).toBeLessThanOrEqual(g.innerWidth);
+});
+test("returning home keeps complete greeting and five actions immediately ready",async({page})=>{
+ await page.setViewportSize({width:1280,height:800});await page.goto("/");const greeting="สวัสดีครับ ! เลือกหมวดที่ต้องการตรวจสอบจากลูกแก้ว AI ได้เลยครับ";
+ await expect(page.locator(".butler-stage")).toHaveClass(/is-awake/,{timeout:10000});await expect(page.locator(".butler-greeting")).toHaveText(greeting);
+ await page.getByRole("button",{name:"บริการ & ราคา"}).click();await expect(page.locator(".back-button")).toBeVisible();await page.locator(".back-button").click();await page.getByRole("menuitem",{name:"หน้าหลัก"}).click();
+ const state=await page.locator(".butler-stage").evaluate(el=>({cls:el.className,text:el.querySelector(".butler-greeting")?.textContent??"",buttons:[...el.querySelectorAll<HTMLElement>(".butler-action")].map(b=>({opacity:getComputedStyle(b).opacity,pointer:getComputedStyle(b).pointerEvents,delay:getComputedStyle(b).transitionDelay}))}));
+ expect(state.cls).toContain("is-awake");expect(state.text).toBe(greeting);expect(state.buttons).toHaveLength(5);expect(state.buttons.every(x=>x.opacity==="1"&&x.pointer==="auto"&&x.delay==="0s")).toBe(true);
+});
+

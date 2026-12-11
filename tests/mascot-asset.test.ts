@@ -112,29 +112,22 @@ describe("Foundry AI Butler PNG integrity", () => {
     expect(hasForbiddenChroma(20, 20, 20, 255)).toBe(false);
   });
 
-  it("verifies face and orb masks cover all bright champagne-gold pixels in their target zones", () => {
-    const decoded = decodeRgbaPng(readFileSync(pngPath));
-    const findBounds = (zone: { left: number; top: number; right: number; bottom: number }) => {
-      let left=decoded.width,top=decoded.height,right=-1,bottom=-1,count=0;
-      for(let y=zone.top;y<=zone.bottom;y+=1)for(let x=zone.left;x<=zone.right;x+=1){
-        const offset=(y*decoded.width+x)*4;
-        const r=decoded.pixels[offset]??0,g=decoded.pixels[offset+1]??0,b=decoded.pixels[offset+2]??0,alpha=decoded.pixels[offset+3]??0;
-        const hue=hueOf(r,g,b);
-        if(alpha>=180&&r>=150&&g>=105&&b>=35&&Math.max(r,g,b)-Math.min(r,g,b)>=35&&hue>=25&&hue<=58){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);count+=1;}
-      }
-      if(count===0)throw new Error("No target pixels detected");
-      return {left,top,right,bottom,count};
-    };
-    const face=findBounds({left:130,top:70,right:260,bottom:145});
-    const orb=findBounds({left:230,top:330,right:305,bottom:405});
-    const masks=[{name:"face",bounds:face,mask:{left:34,top:12,right:68,bottom:26}},{name:"orb",bounds:orb,mask:{left:60,top:60,right:83,bottom:74}}] as const;
-    for(const item of masks){
-      expect(item.bounds.left/decoded.width*100).toBeGreaterThanOrEqual(item.mask.left);
-      expect(item.bounds.top/decoded.height*100).toBeGreaterThanOrEqual(item.mask.top);
-      expect((item.bounds.right+1)/decoded.width*100).toBeLessThanOrEqual(item.mask.right);
-      expect((item.bounds.bottom+1)/decoded.height*100).toBeLessThanOrEqual(item.mask.bottom);
-      console.info("MASCOT_MASK_COVERAGE",item.name,JSON.stringify(item.bounds));
-    }
+  it("separates eye and mouth pixels and checks face and eyelid masks",()=>{
+    const d=decodeRgbaPng(readFileSync(pngPath));
+    const scan=(zone:{left:number;top:number;right:number;bottom:number})=>{let left=d.width,top=d.height,right=-1,bottom=-1,count=0;for(let y=zone.top;y<=zone.bottom;y++)for(let x=zone.left;x<=zone.right;x++){const i=(y*d.width+x)*4,r=d.pixels[i]??0,g=d.pixels[i+1]??0,b=d.pixels[i+2]??0,a=d.pixels[i+3]??0,h=hueOf(r,g,b);if(a>=180&&r>=150&&g>=105&&b>=35&&Math.max(r,g,b)-Math.min(r,g,b)>=35&&h>=25&&h<=58){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);count++;}}if(!count)throw Error("No face gold pixels detected");return{left,top,right,bottom,count};};
+    const eyes=scan({left:130,top:70,right:260,bottom:104}),mouth=scan({left:130,top:105,right:260,bottom:145}),css=readFileSync(new URL("../src/app/globals.css",import.meta.url),"utf8");
+    const get=(selector:string)=>css.match(new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s*\\{([^}]*)\\}"))?.[1]??"";
+    const pct=(rule:string,key:string)=>Number(rule.match(new RegExp("(?:^|;)\\s*"+key+"\\s*:\\s*([0-9.]+)%"))?.[1]??NaN),face=get(".visor-blank-mask"),lid=get(".eyelid-shutter");
+    const covers=(p:{left:number;top:number;right:number;bottom:number},r:string)=>{expect(p.left/d.width*100).toBeGreaterThanOrEqual(pct(r,"left"));expect((p.right+1)/d.width*100).toBeLessThanOrEqual(pct(r,"left")+pct(r,"width"));expect(p.top/d.height*100).toBeGreaterThanOrEqual(pct(r,"top"));expect((p.bottom+1)/d.height*100).toBeLessThanOrEqual(pct(r,"top")+pct(r,"height"));};
+    covers(eyes,face);covers(mouth,face);covers(eyes,lid);expect(pct(lid,"top")+pct(lid,"height")).toBeLessThanOrEqual(pct(face,"top")+pct(face,"height"));expect(face).toContain("background:#080706");expect(lid).toContain("background:#080706");
+    console.info("FACE_MASK_COVERAGE",JSON.stringify({eyes,mouth}));
   });
-
+  it("masks all bright left-palm AI orb pixels with an ellipse",()=>{
+    const d=decodeRgbaPng(readFileSync(pngPath)),css=readFileSync(new URL("../src/app/globals.css",import.meta.url),"utf8"),rule=css.match(/\.orb-blank-mask\s*\{([^}]*)\}/)?.[1]??"";
+    const isOrb=(x:number,y:number)=>{const i=(y*d.width+x)*4,r=d.pixels[i]??0,g=d.pixels[i+1]??0,b=d.pixels[i+2]??0,a=d.pixels[i+3]??0,h=hueOf(r,g,b);return a>=180&&r>=150&&g>=105&&b>=35&&Math.max(r,g,b)-Math.min(r,g,b)>=35&&h>=25&&h<=58;};
+    let count=0,left=d.width,top=d.height,right=-1,bottom=-1;for(let y=180;y<=230;y++)for(let x=35;x<=85;x++)if(isOrb(x,y)){count++;left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);}expect(count).toBeGreaterThan(0);
+    const p=(key:string)=>Number(rule.match(new RegExp("(?:^|;)\\s*"+key+"\\s*:\\s*([0-9.]+)%"))?.[1]??NaN),cx=(p("left")+p("width")/2)/100,cy=(p("top")+p("height")/2)/100,rx=p("width")/200,ry=p("height")/200;
+    for(let y=180;y<=230;y++)for(let x=35;x<=85;x++)if(isOrb(x,y)){const nx=(x+.5)/d.width,ny=(y+.5)/d.height;expect(((nx-cx)/rx)**2+((ny-cy)/ry)**2).toBeLessThanOrEqual(1);}
+    expect(p("left")).toBe(8);expect(p("top")).toBe(32);expect(p("width")).toBe(16);expect(p("height")).toBe(10);expect(rule).toContain("background:#000000");console.info("LEFT_PALM_ORB_COVERAGE",JSON.stringify({count,left,top,right,bottom,cx,cy,rx,ry}));
+  });
 });
