@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { canAcceptRushJob } from "@/data/work-queue";
-import { getServerEnv } from "@/config/env";
+import { canAcceptRushJob } from "../../../data/work-queue";
+import { getServerEnv } from "../../../config/env";
 
 const MAX_BODY_BYTES = 16 * 1024;
 const RATE_WINDOW_MS = 60_000;

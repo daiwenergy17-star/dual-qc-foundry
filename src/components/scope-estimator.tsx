@@ -17,6 +17,7 @@ export function ScopeEstimator() {
   const [rush, setRush] = useState(false);
   const [customerName, setCustomerName] = useState("");
   const [contact, setContact] = useState("");
+  const [honeypot, setHoneypot] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
   const [fallbackText, setFallbackText] = useState("");
   const [submitStatus, setSubmitStatus] = useState("");
@@ -74,7 +75,7 @@ export function ScopeEstimator() {
           extraHours: estimate.extraHours,
           rush: estimate.rushApplied,
           scopeBrief: estimate.scopeBrief,
-          honeypot: ""
+          honeypot
         })
       });
       const result = (await response.json()) as { message?: string; rushAccepted?: boolean };
@@ -149,9 +150,22 @@ export function ScopeEstimator() {
             <input id="lead-name" className="estimator-control" autoComplete="name" maxLength={100} value={customerName} onChange={(event) => setCustomerName(event.target.value)} />
             <label className="estimator-label" htmlFor="lead-contact">อีเมลหรือเบอร์โทร</label>
             <input id="lead-contact" className="estimator-control" autoComplete="email" maxLength={200} value={contact} onChange={(event) => setContact(event.target.value)} />
+            <input
+              type="text"
+              name="website"
+              value={honeypot}
+              onChange={(event) => setHoneypot(event.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", opacity: 0 }}
+            />
             <button type="button" className="button-primary" disabled={submitting || !customerName.trim() || !contact.trim()} onClick={submitLead}>{submitting ? "กำลังส่ง..." : "ส่งคำขอประเมิน"}</button>
             {submitStatus ? <p className="estimator-status" role="status">{submitStatus}</p> : null}
-            <div className="intake-links">{contactLinks.map((item) => <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a>)}</div>
+            <div className="intake-links">
+              {contactLinks.map((item) => <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a>)}
+              {contactLinks.length === 0 ? <p className="estimator-status">ยังไม่ได้เปิดลิงก์ด่วนอัตโนมัติ คุณสามารถคัดลอก Scope Brief ด้านบนแล้วส่งเข้าแชตเพจได้ทันที</p> : null}
+            </div>
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { scopePolicy, services, type Service, type ServicePackage } from "@/data/services";
+import { scopePolicy, services, type Service, type ServicePackage } from "../data/services";
 
 export interface EstimateInput {
   serviceId: string;
