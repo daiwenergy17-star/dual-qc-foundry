@@ -32,7 +32,7 @@ export function useReadingMode(): ReadingModeContextValue {
   return context;
 }
 
-export function Hero() {
+export function Hero({ onNavigate }: Readonly<{ onNavigate?: (category: "services" | "estimator", targetId: string) => void }>) {
   const { mode, setMode } = useReadingMode();
 
   return (
@@ -52,10 +52,12 @@ export function Hero() {
           </p>
           <div className="button-row">
             <a className="button-primary" href="#contact">DISCUSS YOUR PROJECT</a>
-            <a className="button-secondary" href="#services">EXPLORE SERVICES</a>
+            <a className="button-secondary" href="#services" onClick={(event) => { if (onNavigate) { event.preventDefault(); onNavigate("services", "services"); } }}>EXPLORE SERVICES</a>
+            <a className="button-secondary" href="#scope-estimator" onClick={(event) => { if (onNavigate) { event.preventDefault(); onNavigate("estimator", "scope-estimator"); } }}>BUILD MY SCOPE</a>
           </div>
           <LoadSpeedBadge />
         </div>
+        <div className="hero-visual" aria-label="Foundry AI Butler mascot"><span className="mascot-orb-glow" aria-hidden="true" /><Image className="butler-mascot" src="/foundry-butler-mascot.png" width={380} height={559} alt="Foundry AI Butler ถือ AI orb สีทอง" priority /></div>
         <aside className="hero-panel" aria-label="Engineering process">
           <span className="panel-label">THE DELIVERY STANDARD</span>
           <strong className="panel-value">01 / 02 / 03</strong>
