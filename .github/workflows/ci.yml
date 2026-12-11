@@ -1,16 +1,16 @@
-name: Dual QC Batch 5 Production CI
+name: Dual QC Batch 6 Production CI
 
 on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feat/batch-5-category-tabs-mascot]
+    branches: [main, feat/batch-6-clean-lobby-dedicated-views]
 
 permissions:
   contents: read
 
 concurrency:
-  group: batch-5-ci-${{ github.ref }}
+  group: batch-6-ci-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
