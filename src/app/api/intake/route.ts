@@ -18,7 +18,7 @@ const intakeSchema = z.object({
   extraHours: z.number().int().min(0).max(1000),
   rush: z.boolean(),
   scopeBrief: z.string().min(1).max(8000),
-  honeypot: z.string().max(0).optional()
+  honeypot: z.string().max(200).optional()
 });
 
 function consumeRateLimit(key: string, now: number): boolean {
