@@ -129,6 +129,19 @@ test("estimator calculates audit credit and submits a synthetic lead", async ({ 
 });
 
 test("sticky categories, service handoff, mascot asset and reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const desktopHero = await Promise.all([
+    page.locator(".hero-grid > :first-child").boundingBox(),
+    page.locator(".hero-visual").boundingBox(),
+    page.locator(".hero-panel").boundingBox()
+  ]);
+  expect(desktopHero.every((box) => box !== null)).toBe(true);
+  const desktopCenters = desktopHero.map((box) => (box?.y ?? 0) + (box?.height ?? 0) / 2);
+  expect(Math.max(...desktopCenters) - Math.min(...desktopCenters)).toBeLessThan(180);
+  const desktopDimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth }));
+  expect(desktopDimensions.width).toBeLessThanOrEqual(desktopDimensions.viewport);
+
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
   await expect(page.getByRole("tab", { name: "บริการ & ราคา" })).toHaveAttribute("aria-selected", "true");
