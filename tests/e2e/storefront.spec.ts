@@ -13,6 +13,9 @@ test("mobile production storefront, metadata, headers and JSON-LD are valid", as
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
   await expect(page.locator("#main-content")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "บริการ & ราคา" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#category-panel-estimator")).toBeHidden();
+  await expect(page.locator("#category-panel-queue")).toBeHidden();
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     content: document.documentElement.scrollWidth
@@ -84,10 +87,12 @@ test("queue, mobile presets and scanner stay local", async ({ page }) => {
     if (!request.url().startsWith("http://127.0.0.1:3000")) externalRequests.push(request.url());
   });
   await page.goto("/");
+  await page.getByRole("tab", { name: "คิวงานสด" }).click();
   await expect(page.locator(".queue-row").first()).toContainText("[Q-104]");
   await expect(page.locator(".queue-row").first()).toContainText("คุณ B***");
   await expect(page.locator(".rush-notice")).toContainText("โควตาด่วนเต็มชั่วคราว");
 
+  await page.getByRole("tab", { name: "ทดลองระบบ" }).click();
   await page.getByRole("tab", { name: "AI Automation Simulator" }).click();
   await page.getByRole("button", { name: "API ไม่พร้อมใช้งาน" }).click();
   await expect(page.locator(".proof-result")).toContainText("retry-exhausted");
@@ -101,6 +106,7 @@ test("queue, mobile presets and scanner stay local", async ({ page }) => {
 test("estimator calculates audit credit and submits a synthetic lead", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
+  await page.getByRole("tab", { name: "ประเมินงบ 30 วิ" }).click();
   await page.locator("#estimate-service").selectOption("bug-rescue");
   await page.getByRole("button", { name: /Full Repo Rescue Sprint/ }).click();
   await page.getByLabel("เคยชำระ Diagnostic Audit มาก่อน").check();
@@ -120,4 +126,29 @@ test("estimator calculates audit credit and submits a synthetic lead", async ({ 
   const intakeResponse = await intakeResponsePromise;
   expect(intakeResponse.status()).toBe(200);
   await expect(page.getByRole("status").filter({ hasText: "รับข้อมูลแล้ว" })).toBeVisible();
+});
+
+test("sticky categories, service handoff, mascot asset and reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  await expect(page.getByRole("tab", { name: "บริการ & ราคา" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#category-panel-estimator")).toBeHidden();
+  await expect(page.locator("#category-panel-queue")).toBeHidden();
+  const dimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth }));
+  expect(dimensions.width).toBeLessThanOrEqual(dimensions.viewport);
+  const mascot = page.locator(".butler-mascot");
+  await expect(mascot).toBeVisible();
+  await expect.poll(() => mascot.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth === 380)).toBe(true);
+  await page.locator(".service-estimate").first().click();
+  await expect(page.getByRole("tab", { name: "ประเมินงบ 30 วิ" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#estimate-service")).toHaveValue("bug-rescue");
+  await expect(page.locator(".package-choice[aria-pressed='true']")).toContainText("Quick Fix / Read-Only Diagnostic Audit");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => mascot.evaluate((image: HTMLImageElement) => getComputedStyle(image).animationName)).toBe("none");
+  await expect.poll(() => page.locator(".mascot-orb-glow").evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+  await page.getByRole("tab", { name: "แฟ้มงานจริง" }).click();
+  await expect(page.locator("#verified-cases")).toBeVisible();
+  await page.getByRole("tab", { name: "ดูทั้งหมด" }).click();
+  await expect(page.locator("#category-panel-estimator")).toBeVisible();
+  await expect(page.locator("#category-panel-queue")).toBeVisible();
 });

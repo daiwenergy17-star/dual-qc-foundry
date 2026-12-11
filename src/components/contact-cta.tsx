@@ -1,6 +1,6 @@
 import { getPublicEnv } from "@/config/public-env";
 
-export function ContactCTA() {
+export function ContactCTA({ onNavigate }: Readonly<{ onNavigate?: (category: "services" | "estimator", targetId: string) => void }>) {
   const env = getPublicEnv();
   const contactLinks = [
     env.messengerUrl ? { label: "OPEN MESSENGER", href: env.messengerUrl } : null,
@@ -19,7 +19,8 @@ export function ContactCTA() {
             {env.siteUrl ? <div className="contact-fallback">Official site: {env.siteUrl}</div> : null}
           </div>
           <div className="button-row">
-            <a className="button-primary" href="#scope-estimator">BUILD MY SCOPE</a>
+            <a className="button-primary" href="#scope-estimator" onClick={(event) => { if (onNavigate) { event.preventDefault(); onNavigate("estimator", "scope-estimator"); } }}>BUILD MY SCOPE</a>
+            <a className="button-secondary" href="#services" onClick={(event) => { if (onNavigate) { event.preventDefault(); onNavigate("services", "services"); } }}>EXPLORE SERVICES</a>
             {contactLinks.map((item) => (
               <a className="button-secondary" href={item.href} key={item.label} target="_blank" rel="noopener noreferrer">{item.label}</a>
             ))}

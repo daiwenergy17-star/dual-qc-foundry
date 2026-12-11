@@ -7,11 +7,13 @@ import { isRushSlotAvailable } from "@/data/work-queue";
 import { formatThb } from "@/lib/format-thb";
 import { calculateScopeEstimate } from "@/lib/scope-estimator";
 
-export function ScopeEstimator() {
+export function ScopeEstimator({ serviceId: controlledServiceId, packageId: controlledPackageId, onSelectionChange }: Readonly<{ serviceId?: string; packageId?: string; onSelectionChange?: (serviceId: string, packageId: string) => void }>) {
   const firstService = services[0];
   const firstPackage = firstService?.packages[0];
-  const [serviceId, setServiceId] = useState(firstService?.id ?? "");
-  const [packageId, setPackageId] = useState(firstPackage?.id ?? "");
+  const [fallbackServiceId, setFallbackServiceId] = useState(firstService?.id ?? "");
+  const [fallbackPackageId, setFallbackPackageId] = useState(firstPackage?.id ?? "");
+  const serviceId = controlledServiceId ?? fallbackServiceId;
+  const packageId = controlledPackageId ?? fallbackPackageId;
   const [priorAudit, setPriorAudit] = useState(false);
   const [extraHours, setExtraHours] = useState("0");
   const [rush, setRush] = useState(false);
@@ -40,8 +42,10 @@ export function ScopeEstimator() {
   const selectService = (nextServiceId: string) => {
     const nextService = services.find((item) => item.id === nextServiceId);
     const nextPackage = nextService?.packages[0];
-    setServiceId(nextServiceId);
-    setPackageId(nextPackage?.id ?? "");
+    const nextPackageId = nextPackage?.id ?? "";
+    setFallbackServiceId(nextServiceId);
+    setFallbackPackageId(nextPackageId);
+    onSelectionChange?.(nextServiceId, nextPackageId);
     setCopyStatus("");
     setFallbackText("");
   };
@@ -118,7 +122,7 @@ export function ScopeEstimator() {
             <span className="estimator-label">แพ็กเกจ</span>
             <div className="package-choices">
               {selectedService?.packages.map((item) => (
-                <button type="button" className="package-choice" aria-pressed={selectedPackage?.id === item.id} key={item.id} onClick={() => { setPackageId(item.id); setCopyStatus(""); setFallbackText(""); }}>
+                <button type="button" className="package-choice" aria-pressed={selectedPackage?.id === item.id} key={item.id} onClick={() => { setFallbackPackageId(item.id); onSelectionChange?.(serviceId, item.id); setCopyStatus(""); setFallbackText(""); }}>
                   <strong>{item.name}</strong><span>{formatThb(item.priceFrom)}{item.pricePlus ? "+" : ""}</span><small>SLA: {item.sla}</small>
                 </button>
               ))}

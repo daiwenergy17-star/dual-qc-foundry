@@ -4,7 +4,7 @@ import { useReadingMode } from "@/components/hero";
 import { services, scopePolicy } from "@/data/services";
 import { formatThb } from "@/lib/format-thb";
 
-export function ServiceCatalog() {
+export function ServiceCatalog({ onEstimate }: Readonly<{ onEstimate?: (serviceId: string) => void }>) {
   const { mode } = useReadingMode();
 
   return (
@@ -36,6 +36,7 @@ export function ServiceCatalog() {
                   </div>
                 ))}
               </div>
+              <button type="button" className="button-secondary service-estimate" onClick={() => onEstimate?.(service.id)}>ประเมินงบหมวดนี้</button>
             </article>
           ))}
         </div>

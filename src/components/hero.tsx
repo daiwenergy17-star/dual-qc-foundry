@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
+import Image from "next/image";
 import { LoadSpeedBadge } from "@/components/load-speed-badge";
 import { ReadingModeToggle } from "@/components/reading-mode-toggle";
 
