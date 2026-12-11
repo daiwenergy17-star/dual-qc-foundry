@@ -29,7 +29,7 @@ function paeth(a: number, b: number, c: number): number {
   return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
 }
 
-function decodeRgbaPng(data: Buffer): { width: number; height: number; transparent: number; forbidden: number } {
+function decodeRgbaPng(data: Buffer): { width: number; height: number; transparent: number; forbidden: number; pixels: Buffer } {
   let offset = 8;
   let width = 0;
   let height = 0;
@@ -82,7 +82,7 @@ function decodeRgbaPng(data: Buffer): { width: number; height: number; transpare
     if (alpha === 0) transparent += 1;
     if (hasForbiddenChroma(r, g, b, alpha)) forbidden += 1;
   }
-  return { width, height, transparent, forbidden };
+  return { width, height, transparent, forbidden, pixels };
 }
 
 describe("Foundry AI Butler PNG integrity", () => {
@@ -111,4 +111,40 @@ describe("Foundry AI Butler PNG integrity", () => {
     expect(hasForbiddenChroma(230, 198, 135, 255)).toBe(false);
     expect(hasForbiddenChroma(20, 20, 20, 255)).toBe(false);
   });
+  it("reports connected bright champagne-gold pixel regions for mask calibration", () => {
+    const decoded = decodeRgbaPng(readFileSync(pngPath));
+    const { width, height, pixels } = decoded;
+    const mask = new Uint8Array(width * height);
+    for (let index = 0; index < width * height; index += 1) {
+      const offset = index * 4;
+      const r = pixels[offset] ?? 0, g = pixels[offset + 1] ?? 0, b = pixels[offset + 2] ?? 0, alpha = pixels[offset + 3] ?? 0;
+      const maximum = Math.max(r, g, b), minimum = Math.min(r, g, b), hue = hueOf(r, g, b);
+      if (alpha >= 180 && r >= 150 && g >= 105 && b >= 35 && maximum - minimum >= 35 && hue >= 25 && hue <= 58) mask[index] = 1;
+    }
+    const visited = new Uint8Array(mask.length);
+    const regions: Array<{ left: number; top: number; right: number; bottom: number; pixels: number }> = [];
+    for (let start = 0; start < mask.length; start += 1) {
+      if (mask[start] !== 1 || visited[start] === 1) continue;
+      const stack = [start]; visited[start] = 1;
+      let left = width, top = height, right = 0, bottom = 0, count = 0;
+      while (stack.length > 0) {
+        const current = stack.pop();
+        if (current === undefined) continue;
+        const x = current % width, y = Math.floor(current / width);
+        left = Math.min(left, x); top = Math.min(top, y); right = Math.max(right, x); bottom = Math.max(bottom, y); count += 1;
+        for (let dy = -1; dy <= 1; dy += 1) for (let dx = -1; dx <= 1; dx += 1) {
+          if (dx === 0 && dy === 0) continue;
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+          const next = ny * width + nx;
+          if (mask[next] === 1 && visited[next] === 0) { visited[next] = 1; stack.push(next); }
+        }
+      }
+      if (count >= 4) regions.push({ left, top, right, bottom, pixels: count });
+    }
+    regions.sort((a, b) => a.top - b.top || a.left - b.left);
+    console.info("MASCOT_GOLD_PIXEL_REGIONS", JSON.stringify(regions));
+    expect(regions.length).toBeGreaterThan(0);
+  });
+
 });
