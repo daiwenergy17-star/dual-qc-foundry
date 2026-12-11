@@ -111,40 +111,30 @@ describe("Foundry AI Butler PNG integrity", () => {
     expect(hasForbiddenChroma(230, 198, 135, 255)).toBe(false);
     expect(hasForbiddenChroma(20, 20, 20, 255)).toBe(false);
   });
-  it("reports connected bright champagne-gold pixel regions for mask calibration", () => {
+
+  it("verifies face and orb masks cover all bright champagne-gold pixels in their target zones", () => {
     const decoded = decodeRgbaPng(readFileSync(pngPath));
-    const { width, height, pixels } = decoded;
-    const mask = new Uint8Array(width * height);
-    for (let index = 0; index < width * height; index += 1) {
-      const offset = index * 4;
-      const r = pixels[offset] ?? 0, g = pixels[offset + 1] ?? 0, b = pixels[offset + 2] ?? 0, alpha = pixels[offset + 3] ?? 0;
-      const maximum = Math.max(r, g, b), minimum = Math.min(r, g, b), hue = hueOf(r, g, b);
-      if (alpha >= 180 && r >= 150 && g >= 105 && b >= 35 && maximum - minimum >= 35 && hue >= 25 && hue <= 58) mask[index] = 1;
-    }
-    const visited = new Uint8Array(mask.length);
-    const regions: Array<{ left: number; top: number; right: number; bottom: number; pixels: number }> = [];
-    for (let start = 0; start < mask.length; start += 1) {
-      if (mask[start] !== 1 || visited[start] === 1) continue;
-      const stack = [start]; visited[start] = 1;
-      let left = width, top = height, right = 0, bottom = 0, count = 0;
-      while (stack.length > 0) {
-        const current = stack.pop();
-        if (current === undefined) continue;
-        const x = current % width, y = Math.floor(current / width);
-        left = Math.min(left, x); top = Math.min(top, y); right = Math.max(right, x); bottom = Math.max(bottom, y); count += 1;
-        for (let dy = -1; dy <= 1; dy += 1) for (let dx = -1; dx <= 1; dx += 1) {
-          if (dx === 0 && dy === 0) continue;
-          const nx = x + dx, ny = y + dy;
-          if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
-          const next = ny * width + nx;
-          if (mask[next] === 1 && visited[next] === 0) { visited[next] = 1; stack.push(next); }
-        }
+    const findBounds = (zone: { left: number; top: number; right: number; bottom: number }) => {
+      let left=decoded.width,top=decoded.height,right=-1,bottom=-1,count=0;
+      for(let y=zone.top;y<=zone.bottom;y+=1)for(let x=zone.left;x<=zone.right;x+=1){
+        const offset=(y*decoded.width+x)*4;
+        const r=decoded.pixels[offset]??0,g=decoded.pixels[offset+1]??0,b=decoded.pixels[offset+2]??0,alpha=decoded.pixels[offset+3]??0;
+        const hue=hueOf(r,g,b);
+        if(alpha>=180&&r>=150&&g>=105&&b>=35&&Math.max(r,g,b)-Math.min(r,g,b)>=35&&hue>=25&&hue<=58){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);count+=1;}
       }
-      if (count >= 4) regions.push({ left, top, right, bottom, pixels: count });
+      if(count===0)throw new Error("No target pixels detected");
+      return {left,top,right,bottom,count};
+    };
+    const face=findBounds({left:130,top:70,right:260,bottom:145});
+    const orb=findBounds({left:230,top:330,right:305,bottom:405});
+    const masks=[{name:"face",bounds:face,mask:{left:34,top:12,right:68,bottom:26}},{name:"orb",bounds:orb,mask:{left:60,top:60,right:83,bottom:74}}] as const;
+    for(const item of masks){
+      expect(item.bounds.left/decoded.width*100).toBeGreaterThanOrEqual(item.mask.left);
+      expect(item.bounds.top/decoded.height*100).toBeGreaterThanOrEqual(item.mask.top);
+      expect((item.bounds.right+1)/decoded.width*100).toBeLessThanOrEqual(item.mask.right);
+      expect((item.bounds.bottom+1)/decoded.height*100).toBeLessThanOrEqual(item.mask.bottom);
+      console.info("MASCOT_MASK_COVERAGE",item.name,JSON.stringify(item.bounds));
     }
-    regions.sort((a, b) => a.top - b.top || a.left - b.left);
-    console.info("MASCOT_GOLD_PIXEL_REGIONS", JSON.stringify(regions));
-    expect(regions.length).toBeGreaterThan(0);
   });
 
 });

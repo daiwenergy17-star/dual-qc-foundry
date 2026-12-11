@@ -1,4 +1,4 @@
-name: Dual QC Batch 5 Production CI
+name: Dual QC Batch 6 Production CI
 
 on:
   pull_request:
